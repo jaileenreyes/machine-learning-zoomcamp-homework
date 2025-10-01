@@ -1,7 +1,14 @@
 import numpy as np
 import pandas as pd
+import os
 
-df = pd.read_csv("car_fuel_efficiency.csv")
+#Q1 pandas version
+print("The pandas version I'm using is:", pd.__version__)
+
+#I was originally using df = pd.read_csv("car_fuel_efficiency.csv") since the two files were in the same folder but this stopped working once I pusehd my code 
+df = pd.read_csv(r"c:\Users\Jaileen\Documents\machine-learning-zoomcamp-homework\01-intro\car_fuel_efficiency.csv")
+#df = pd.read_csv("car_fuel_efficiency.csv")
+
 #q2 how many record in the dataset
 print("The total number of records in the dataframe is:", df.index.stop)
 #the answer is 9704 because stop=9704
