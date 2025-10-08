@@ -1,0 +1,80 @@
+import pandas as pd
+import numpy as np
+import seaborn as sns
+df = pd.read_csv('car_fuel_efficiency.csv') 
+n = len(df)
+idx = np.arange(n)
+np.random.seed(9)
+np.random.shuffle(idx)
+validation = int(n*.2) 
+test = int(n*.2) 
+train = n - validation - test
+df_validation = df.iloc[:validation]
+df_test = df.iloc[validation:validation+test]
+df_train = df.iloc[validation+test:]
+df_train= df_train.reset_index(drop=True)
+df_validation= df_validation.reset_index(drop=True)
+df_test= df_test.reset_index(drop=True)
+def train_linear_regression (X, y) :
+    X = np.array(X)
+    ones = np.ones(X.shape[0])
+    X = np.column_stack([ones, X])
+    XTX = X.T.dot(X)
+    XTX_inv = np.linalg.inv(XTX)
+    w_full = XTX_inv.dot(X.T).dot(y)
+    w0 = w_full[0]
+    w = w_full[1:]
+    #print("works")
+    return w0, w
+def rmse(y, y_pred):
+    #the difference =  error
+    error = y - y_pred
+    sq_error = error ** 2
+    mean_sq_error = sq_error.mean()
+    rmse = np.sqrt(mean_sq_error)
+    return rmse
+def train_linear_regression_reg (X, y, r) :
+    ones = np.ones(X.shape[0])
+    X = np.column_stack([ones, X])
+    XTX = X.T.dot(X)
+    # add the regulirization before you take the inverse 
+    XTX = XTX + r * np.eye(XTX.shape[0])
+    XTX_inv = np.linalg.inv(XTX)
+    w_full = XTX_inv.dot(X.T).dot(y)
+    w0 = w_full[0]
+    w = w_full[1:]
+    #print("works")
+    return w0, w
+def prepare_X(df, type):
+    df= df.copy()
+    df_num = df[base]
+    if type == 'mean':
+        m = df_num['horsepower'].mean()
+        df_num = df_num.fillna(m)
+    else:
+        df_num = df_num.fillna(0)
+    return df_num
+base = ['engine_displacement', 'horsepower', 'vehicle_weight', 'model_year']
+y_train = df_train.fuel_efficiency_mpg.values
+y_validation = df_validation.fuel_efficiency_mpg.values
+y_test = df_test.fuel_efficiency_mpg.values
+del df_train['fuel_efficiency_mpg']
+del df_validation['fuel_efficiency_mpg']
+del df_test['fuel_efficiency_mpg']
+# put training and validation sets together 
+df_full = pd.concat([df_train, df_validation])
+
+# do the same for the y but different bc not a dataframe
+y_full = np.concatenate([y_train, y_validation])
+
+#prepare X 
+X_full = prepare_X(df_full, 'zero')
+#train the model
+w0, w = train_linear_regression_reg(X_full, y_full, 0.001)
+
+#test the model 
+X_test = prepare_X(df_test, 'zero')
+y_pred = w0 + X_test.dot(w)
+
+
+print(rmse(y_test, y_pred))
